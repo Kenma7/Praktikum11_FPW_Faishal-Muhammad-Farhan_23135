@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Product;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProductsExport;
+use App\Models\Supplier;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Spatie\Browsershot\Browsershot;
 use Route;
@@ -21,7 +22,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         // Membuat query builder baru untuk model Product
-        $query = Product::query();
+        $query = Product::with('supplier');
 
 
         // Cek apakah ada parameter 'search' di request
@@ -40,8 +41,11 @@ class ProductController extends Controller
         $query->orderBy($sort, $direction);
 
 
+
         // Pagination
         $products = $query->paginate(5);
+        //return $products;
+
         return view("master-data.product-master.index-product", compact('products', 'sort', 'direction'));
     }
 
@@ -51,7 +55,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view("master-data.product-master.create-product");
+        $suppliers = Supplier::all();
+        return view("master-data.product-master.create-product", compact('suppliers'));
     }
 
 
@@ -68,6 +73,7 @@ class ProductController extends Controller
             'information' => 'nullable|string',
             'qty' => 'required|integer',
             'producer' => 'required|string|max:255',
+            'supplier_id' => 'required|exists:suppliers,id',
         ]);
 
 
@@ -100,7 +106,8 @@ class ProductController extends Controller
     public function edit(string $id)
     {
         $product = Product::findOrFail($id);
-        return view('master-data.product-master.edit-product', compact('product'));
+        $suppliers = Supplier::all();
+        return view('master-data.product-master.edit-product', compact('product', 'suppliers'));
     }
 
 

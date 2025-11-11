@@ -12,17 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('product', function (Blueprint $table) {
-             $table->string('producer')->after('qty');
+            if (!Schema::hasColumn('product', 'producer')) {
+                $table->string('producer')->after('qty');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('product', function (Blueprint $table) {
-            $table->dropColumn('producer');
+            if (Schema::hasColumn('product', 'producer')) {
+                $table->dropColumn('producer');
+            }
         });
     }
 };

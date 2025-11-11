@@ -9,14 +9,20 @@ class product extends Model
 {
    use HasFactory;
 
-    protected $table = 'product';
+   protected $table = 'product';
 
    protected $fillable = [
-    'product_name',
-    'unit',
-    'type',
-    'information',
-    'qty',
-    'producer',
+      'product_name',
+      'unit',
+      'type',
+      'information',
+      'qty',
+      'producer',
+      'supplier_id',
    ];
+
+   public function supplier()
+   {
+      return $this->belongsTo(Supplier::class);
+   }
 }
